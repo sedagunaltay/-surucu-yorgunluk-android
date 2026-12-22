@@ -7,6 +7,10 @@ android {
     namespace = "com.example.surucuyorgunluk"
     compileSdk {
         version = release(37)
+        // Model dosyası sıkıştırılmadan pakete konsun
+        androidResources {
+            noCompress += "task"
+        }
     }
 
     defaultConfig {
@@ -51,6 +55,8 @@ dependencies {
     androidTestImplementation(libs.androidx.junit)
     debugImplementation(libs.androidx.compose.ui.test.manifest)
     debugImplementation(libs.androidx.compose.ui.tooling)
+    // MediaPipe (yüz noktaları)
+    implementation("com.google.mediapipe:tasks-vision:0.10.32")
     // CameraX (kamera)
     implementation("androidx.camera:camera-core:1.6.1")
     implementation("androidx.camera:camera-camera2:1.6.1")

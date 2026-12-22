@@ -1,6 +1,8 @@
 package com.example.surucuyorgunluk
 
+import android.content.Context
 import android.graphics.Bitmap
+import android.graphics.PointF
 import android.os.SystemClock
 import androidx.camera.core.ImageAnalysis
 import androidx.camera.core.ImageProxy
@@ -13,23 +15,37 @@ data class AnalizSonucu(
     val goruntuYukseklik: Int = 0,
     val fps: Float = 0f,
     val islenmisKucuk: Bitmap? = null,
+    val noktalar: List<PointF>? = null,
+    val olcum: Olcum? = null,
 )
 
 /**
- * CameraX her yeni kareyi buraya gönderir. Görüntü işleme hattı burada,
- * arka plandaki bir thread'de çalışır. Şimdilik sadece ön işleme var.
+ * CameraX her yeni kareyi buraya gönderir. Tüm görüntü işleme hattı
+ * burada, arka plandaki bir thread'de çalışır:
+ *   ön işleme -> yüz noktaları -> öznitelikler
  */
 class KareAnalizcisi(
+    context: Context,
     private val sonucGeldi: (AnalizSonucu) -> Unit,
 ) : ImageAnalysis.Analyzer {
+
+    private val bulucu = YuzNoktaBulucu(context)
+
+    @Volatile
+    private var kapali = false
 
     private var oncekiZaman = 0L
     private var fps = 0f
 
     override fun analyze(image: ImageProxy) {
+        if (kapali) {
+            image.close()
+            return
+        }
         try {
             isle(image)
         } catch (e: Exception) {
+            // Uygulama kapanırken veya tek bir bozuk karede çökmemek için
             android.util.Log.w("KareAnalizcisi", "Kare işlenemedi", e)
         }
     }
@@ -47,7 +63,13 @@ class KareAnalizcisi(
         val gece = parlaklik < Ayarlar.GECE_PARLAKLIK_ESIGI
         val islenmis = if (gece) OnIsleme.geceModuUygula(kare) else kare
 
+        // 3-4) Yüz algılama + yüz noktaları
         val simdi = SystemClock.elapsedRealtime()
+        val yuz = bulucu.bul(islenmis, simdi)
+
+        // 5) Öznitelik çıkarma
+        val olcum = yuz?.let { Oznitelikler.olc(it.noktalar, it.matris) }
+
         if (oncekiZaman > 0) {
             val anlik = 1000f / (simdi - oncekiZaman).coerceAtLeast(1)
             fps = 0.9f * fps + 0.1f * anlik
@@ -62,7 +84,14 @@ class KareAnalizcisi(
                 goruntuYukseklik = kare.height,
                 fps = fps,
                 islenmisKucuk = OnIsleme.kucukKopya(islenmis),
+                noktalar = yuz?.noktalar,
+                olcum = olcum,
             )
         )
+    }
+
+    fun kapat() {
+        kapali = true
+        bulucu.kapat()
     }
 }
