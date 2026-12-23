@@ -11,8 +11,12 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.darkColorScheme
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.core.content.ContextCompat
+
+/** Uygulamadaki ekranlar. */
+enum class Ekran { ANA, ACIL_KISILER, GECMIS }
 
 class MainActivity : ComponentActivity() {
 
@@ -33,7 +37,13 @@ class MainActivity : ComponentActivity() {
 
         setContent {
             MaterialTheme(colorScheme = darkColorScheme()) {
-                if (izinVar) AnaEkran() else IzinEkrani { izinIste.launch(Manifest.permission.CAMERA) }
+                var ekran by rememberSaveable { mutableStateOf(Ekran.ANA) }
+                when {
+                    !izinVar -> IzinEkrani { izinIste.launch(Manifest.permission.CAMERA) }
+                    ekran == Ekran.ACIL_KISILER -> AcilKisilerEkrani(geri = { ekran = Ekran.ANA })
+                    ekran == Ekran.GECMIS -> GecmisEkrani(geri = { ekran = Ekran.ANA })
+                    else -> AnaEkran(ekranAc = { ekran = it })
+                }
             }
         }
     }

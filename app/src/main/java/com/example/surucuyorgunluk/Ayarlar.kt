@@ -47,4 +47,22 @@ object Ayarlar {
 
     const val PERCLOS_PENCERESI = 60.0
     const val PERCLOS_UYARI_ESIGI = 0.15f
+
+    // ------------------------------------------------------------
+    // Mola hatırlatıcı
+    // ------------------------------------------------------------
+    /** Bu kadar dakika sürüşten sonra "mola zamanı" uyarısı verilir. Sunumda denemek için 1.0 yap. */
+    const val MOLA_SURESI_DK = 120.0
+    /** Mola uyarısı ekranda kaç saniye kalsın. */
+    const val MOLA_UYARI_SURESI = 15.0
+
+    // ------------------------------------------------------------
+    // Acil durum
+    // ------------------------------------------------------------
+    /** Alarm bu kadar saniye kesintisiz sürerse "İyiyim" sorusu çıkar. */
+    const val ACIL_BEKLEME_SURESI = 10L
+    /** Sürücü bu kadar saniye içinde "İyiyim"e basmazsa acil kişilere SMS gider. */
+    const val IYIYIM_GERI_SAYIM = 15
+    /** Kaç acil kişi kaydedilebilsin. */
+    const val ACIL_KISI_SAYISI = 2
 }
